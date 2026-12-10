@@ -203,7 +203,7 @@
         list.innerHTML = STEPS.map((s, idx) => {
           const isDone = doneSet.has(idx);
           return `
-            <div class="step-card ${isDone ? 'done' : ''}" data-idx="${idx}">
+            <div class="step-card ${isDone ? 'done' : ''}" data-idx="${idx}" role="button" tabindex="0" aria-pressed="${isDone}" aria-label="${idx + 1}단계: ${s.title}">
               <div class="step-num">${isDone ? '✓' : idx + 1}</div>
               <div class="step-body">
                 <div class="step-title">${s.title}</div>
@@ -215,17 +215,34 @@
         document.getElementById('progressText').textContent = `${doneSet.size} / ${STEPS.length} 완료`;
       }
 
-      document.getElementById('stepList').addEventListener('click', (e) => {
-        const card = e.target.closest('.step-card');
-        if (!card) return;
-        const idx = Number(card.dataset.idx);
+      function toggleStep(idx) {
         if (doneSet.has(idx)) doneSet.delete(idx);
         else doneSet.add(idx);
         saveDone();
         render();
+        // render()가 목록을 다시 그리므로 같은 카드에 포커스를 되돌린다.
+        const card = document.querySelector(`.step-card[data-idx="${idx}"]`);
+        if (card) card.focus();
+      }
+
+      document.getElementById('stepList').addEventListener('click', (e) => {
+        const card = e.target.closest('.step-card');
+        if (!card) return;
+        toggleStep(Number(card.dataset.idx));
+      });
+
+      // 키보드 접근성: Enter/Space로 체크 토글
+      document.getElementById('stepList').addEventListener('keydown', (e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const card = e.target.closest('.step-card');
+        if (!card) return;
+        e.preventDefault();
+        toggleStep(Number(card.dataset.idx));
       });
 
       document.getElementById('resetBtn').addEventListener('click', () => {
+        if (doneSet.size === 0) return;
+        if (!window.confirm('체크한 단계를 모두 지울까요?')) return;
         doneSet.clear();
         saveDone();
         render();
