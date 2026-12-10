@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://tokyo-flash.github.io/iphone-analyze/sitemap.xml
