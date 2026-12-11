@@ -192,7 +192,9 @@
       let doneSet = new Set();
       try {
         const saved = JSON.parse(localStorage.getItem(DONE_STORAGE_KEY) || '[]');
-        if (Array.isArray(saved)) doneSet = new Set(saved);
+        if (Array.isArray(saved)) {
+          doneSet = new Set(saved.filter((idx) => Number.isInteger(idx) && idx >= 0 && idx < STEPS.length));
+        }
       } catch {}
       function saveDone() {
         try { localStorage.setItem(DONE_STORAGE_KEY, JSON.stringify([...doneSet])); } catch {}
